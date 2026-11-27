@@ -1,0 +1,79 @@
+@font-face{font-family:"Poppins";font-weight:400;src:url("fonts/Poppins-Regular.ttf")}
+@font-face{font-family:"Poppins";font-weight:600;src:url("fonts/Poppins-SemiBold.ttf")}
+@font-face{font-family:"Poppins";font-weight:700;src:url("fonts/Poppins-Bold.ttf")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Poppins",system-ui,sans-serif;color:#161616;background:#FFF9EF;line-height:1.45;font-size:17px}
+a{color:inherit}
+h1,h2,h3{line-height:1.2}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;max-width:960px;margin:0 auto;padding:14px 16px}
+.logo{text-decoration:none;font-weight:700;font-size:30px;letter-spacing:1px;display:flex}
+.rain span{display:inline-block;margin:0 1.5px;color:#EF4B4B;-webkit-text-stroke:4px #161616;paint-order:stroke fill;white-space:pre}
+.rain span:nth-child(5n+2){color:#FFB02E}.rain span:nth-child(5n+3){color:#35B86B}.rain span:nth-child(5n+4){color:#3C9DF2}.rain span:nth-child(5n+5){color:#A56BEA}
+.rain span:nth-child(odd){transform:rotate(-4deg)}.rain span:nth-child(even){transform:rotate(4deg)}
+main{max-width:960px;margin:0 auto;padding:0 16px 40px;display:flex;flex-direction:column;gap:18px}
+.foot{text-align:center;font-size:13px;padding:20px}
+.card{border:3px solid #161616;border-radius:18px;box-shadow:5px 5px 0 #161616;background:#fff;padding:18px}
+button,.btn{font:inherit;font-weight:600;border:3px solid #161616;border-radius:14px;box-shadow:3px 3px 0 #161616;background:#fff;color:#161616;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button:hover,.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #161616}
+button:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #161616}
+button:disabled{cursor:default;transform:none}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
+.big{font-size:20px;padding:13px 26px}
+.pink{background:#FFD1DC}.mint{background:#CDF3D6}.blue{background:#CBE8FF}.yel{background:#FFEFA8}.lil{background:#E4D6FF}.peach{background:#FFDCC2}.white{background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.between{justify-content:space-between}
+#who{display:flex;gap:8px;align-items:center;font-size:14px}
+#who button{padding:5px 12px;font-size:13px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;flex:1;min-width:180px}
+input{font:inherit;border:3px solid #161616;border-radius:12px;padding:10px 12px;background:#fff;color:#161616;min-width:0}
+.note{font-size:14px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tile{text-decoration:none;display:flex;flex-direction:column;gap:6px}
+.tile:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #161616}
+.tile .num{font-weight:700;border:2px solid #161616;background:#fff;border-radius:10px;padding:0 10px;align-self:flex-start}
+.stars{font-size:22px;letter-spacing:2px;color:#F5A800;-webkit-text-stroke:1px #161616}
+.stars i{font-style:normal;color:#fff}
+.tabs{display:flex;gap:12px;flex-wrap:wrap}
+.crumb{font-size:14px;font-weight:600}
+/* materi */
+.lesson .ch{border:3px solid #161616;border-radius:18px;box-shadow:5px 5px 0 #161616;background:#fff;display:flex;flex-direction:column;gap:14px;padding-bottom:18px;margin-bottom:20px;overflow:hidden;font-size:16px}
+.lesson .chh{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:3px solid #161616}
+.lesson .chh .num{background:#fff;border:2px solid #161616;border-radius:10px;padding:0 10px;font-weight:700;white-space:nowrap}
+.lesson .def,.lesson .note,.lesson .sec,.lesson .cols,.lesson .obj{margin:0 16px}
+.lesson .note{font-size:15px}
+.lesson .obj{background:#EEF6FF;border:2px solid #161616;border-radius:12px;padding:10px 14px}
+.lesson ul{padding-left:22px}
+.scroll{overflow-x:auto}
+.lesson table{width:100%;border-collapse:collapse;font-size:15px}
+.lesson th,.lesson td{border:2px solid #161616;padding:6px 9px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.lesson table.wide{min-width:540px}
+.lesson th{background:#FFF6E3}
+.lesson .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.lesson .ex,.lesson .mk{border:2px solid #161616;border-radius:12px;padding:10px 14px}
+.lesson .ex{background:#F1FBF3}.lesson .mk{background:#FFF0F3}
+.x{color:#C81E4A;font-weight:700}.v{color:#157F3B;font-weight:700}.tipm{color:#C97A00}
+.lesson .story{background:#FFF9E8;border:2px solid #161616;border-radius:12px;padding:12px 14px}
+.lesson .qa{background:#F3EEFF;border:2px solid #161616;border-radius:12px;padding:8px 14px;margin-top:8px}
+/* latihan */
+.bar{height:20px;border:3px solid #161616;border-radius:20px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:#35B86B;transition:width .3s}
+.quiz{display:flex;flex-direction:column;gap:18px;text-align:center;align-items:center}
+.quiz .head{font-weight:600}
+.prompt{font-size:24px;font-weight:600}
+.pics{display:flex;gap:14px;justify-content:center}
+.pics svg{width:120px;height:120px}
+.opts{display:grid;gap:12px;width:100%;max-width:560px}
+.opts button{font-size:20px}
+.right,.right:disabled{background:#CDF3D6;color:#161616}
+.wrong,.wrong:disabled{background:#FFD1DC;color:#161616}
+.prompt input{width:9.5em;max-width:100%;margin:4px;text-align:center}
+.say{font-size:19px;font-weight:600;border-radius:12px;padding:8px 14px;border:3px solid #161616}
+.score{font-size:54px;font-weight:700}
+.quiz .stars{font-size:56px}
+.list{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%}
+.list > div{border:2px solid #161616;border-radius:12px;padding:8px 12px;background:#fff}
+details{margin-top:4px}summary{cursor:pointer;font-weight:600}
+.confetti{position:fixed;top:-20px;width:12px;height:18px;border:2px solid #161616;animation:fall 2.8s linear forwards;pointer-events:none;z-index:5}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (max-width:560px){body{font-size:16px}.logo{font-size:24px}.prompt{font-size:20px}.lesson th,.lesson td{padding:5px 6px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}*{transition:none!important}}

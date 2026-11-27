@@ -5,18 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Grammar Fun</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<header class="top">
-  <a class="logo" href="#/" aria-label="Grammar Fun, home"></a>
-  <div id="who"></div>
-</header>
-<main id="app"><p class="card">Loading ...</p></main>
-<footer class="foot">Grammar Fun</footer>
+<div class="frame">
+  <nav class="side" id="side" aria-label="Main menu"></nav>
+  <div class="screen">
+    <header class="topbar">
+      <a class="brand" href="#/"><small>Welcome to</small> <b><em>Grammar</em>Fun</b></a>
+      <form class="search" id="search" role="search" autocomplete="off">
+        <input id="q" type="search" placeholder="Search lessons" aria-label="Search lessons">
+        <button type="submit" aria-label="Search"></button>
+        <div class="found" id="found" hidden></div>
+      </form>
+      <div id="who"></div>
+    </header>
+    <main id="app"><p class="panel">Loading ...</p></main>
+  </div>
+</div>
 <script>window.GF = { levels: {} };</script>
 <script src="config.js"></script>
 <script src="data/index.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

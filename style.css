@@ -348,3 +348,4 @@ button.mute{width:40px;height:40px}.me .avatar{width:40px;height:40px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.course:hover,.shelf:hover{transform:none}}
 @media (min-width:761px) and (max-width:1100px){.f-star,.f-kite,.f-cloud{display:none}}
+@media (min-width:761px) and (max-width:1000px){.brand small{display:none}.search{width:230px}.hero-home{gap:18px;padding:22px}.hero-art{width:112px;height:112px;padding:10px}.pets{gap:7px}.pets span{width:48px;height:48px;padding:5px}#who .who{display:none}.topbar{gap:10px}}

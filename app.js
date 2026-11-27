@@ -63,15 +63,20 @@
   const nextIn = (got, l) => { const i = l.chapters.findIndex((t, k) => !((l.n + '.' + (k + 1)) in got)); return i < 0 ? 0 : i + 1; };
   const meter = (a, b) => '<div class="pline"><span>Progress</span><span>' + a + '/' + b + ' lessons</span></div><div class="meter"><i style="width:' + (a / b * 100) + '%"></i></div>';
   const row = (l, n, got) => '<a href="#/lesson/' + l.n + '/' + n + '"><span><b>' + l.n + '.' + n + ' ' + esc(l.chapters[n - 1]) + '</b><span class="small">Level ' + l.n + ': ' + esc(l.name) + '</span></span><span class="tag lv">' + esc(l.cefr) + '</span>' + stars(got[l.n + '.' + n] || 0) + '</a>';
-  const GROUPS = [['All courses', [1, 2, 3, 4, 5, 6, 7]], ['Beginner', [1, 2]], ['Intermediate', [3, 4, 5]], ['Advanced', [6, 7]]];
-  let group = 0;
+  const strip = document.createElement('nav');
+  strip.className = 'strip'; strip.setAttribute('aria-label', 'Levels');
+  document.querySelector('.topbar').after(strip);
+  const levelLinks = now => GF.index.levels.map((l, i) => '<a class="lv' + (l.n === now ? ' on" aria-current="page' : '') + '" href="#/level/' + l.n + '" title="Level ' + l.n + ': ' + esc(l.name) + '"><span class="code ' + COLS[i % 6] + '">' + esc(l.cefr) + '</span><span class="name">' + esc(l.name) + '</span></a>').join('');
 
-  function header(page) {
+  function header(page, num) {
     const s = student();
     who.innerHTML = s ? '<div class="avatar" aria-hidden="true">' + esc(s.name.charAt(0)) + '</div><span><b>' + esc(s.name) + '</b><small>' + esc(s.cls) + '</small></span>' : '';
-    const on = page === 'progress' ? 1 : page === 'book' || page === 'ref' ? 2 : 0;
-    side.innerHTML = [['#/', 'home', 'Home'], ['#/progress', 'star', 'My stars'], ['#/book', 'book', 'Library']].map((m, i) => '<a href="' + m[0] + '"' + (i === on ? ' class="on" aria-current="page"' : '') + '>' + icon(m[1]) + m[2] + '</a>').join('') +
-      (s ? '<button type="button" class="end">' + icon('user') + 'Change</button>' : '');
+    const now = ['level', 'lesson', 'practice', 'review'].includes(page) ? +num : 0;
+    const on = now ? -1 : page === 'progress' ? 1 : page === 'book' || page === 'ref' ? 2 : 0;
+    side.innerHTML = [['#/', 'home', 'Home'], ['#/progress', 'star', 'My stars'], ['#/book', 'book', 'Library']].map((m, i) => '<a href="' + m[0] + '"' + (i === on ? ' class="on" aria-current="page"' : '') + '>' + icon(m[1]) + '<span>' + m[2] + '</span></a>').join('') +
+      '<p class="heading">Levels</p>' + levelLinks(now) + (s ? '<button type="button" class="end">' + icon('user') + '<span>Change</span></button>' : '');
+    strip.innerHTML = levelLinks(now);
+    const cur = strip.querySelector('.on'); if (cur) strip.scrollLeft = cur.offsetLeft - strip.offsetLeft - 8;
     const b = side.querySelector('button');
     if (b) b.onclick = () => { store.set('gf-student', null); if (location.hash === '#/' || !location.hash) route(); else location.hash = '#/'; };
   }
@@ -81,8 +86,8 @@
       '<div class="row" style="margin-top:12px;align-items:flex-end"><label>Nickname<input name="name" maxlength="30" required autocomplete="off"></label>' +
       '<label>Class<input name="cls" maxlength="30" required autocomplete="off" placeholder="e.g. Monday A"></label><button class="big primary" type="submit">Start</button></div>' +
       '<p class="small" style="margin-top:10px;color:#161616">Use a nickname only. Your teacher can see your practice scores.</p></form>';
-    const cards = GROUPS[group][1].map(k => {
-      const l = all[k - 1], d = doneIn(got, l), nx = nextIn(got, l);
+    const cards = all.map(l => {
+      const k = l.n, d = doneIn(got, l), nx = nextIn(got, l);
       return '<article class="course ' + COLS[(k - 1) % 6] + '"><div class="row between"><span class="tag black">' + esc(l.cefr) + '</span><b>★ ' + starsIn(got, l) + '</b></div>' +
         '<h3><a href="#/level/' + k + '">Level ' + k + ': ' + esc(l.name) + '</a></h3>' + meter(d, l.chapters.length) +
         '<div class="row between"><a class="btn" href="#/level/' + k + '">All lessons</a><a class="btn primary" href="' + (nx ? '#/lesson/' + k + '/' + nx : '#/level/' + k) + '">' + (!nx ? 'Review' : d ? 'Continue' : 'Start') + '</a></div></article>';
@@ -92,10 +97,9 @@
       const l = all[(last - 1 + step) % 7];
       for (let n = 1; n <= l.chapters.length && upcoming.length < 5; n++) if (!((l.n + '.' + n) in got)) upcoming.push(row(l, n, got));
     }
-    app.innerHTML = form + '<div class="row between"><h1>My courses</h1><div class="chips">' + GROUPS.map((g, i) => '<button type="button" data-g="' + i + '" aria-pressed="' + (i === group) + '">' + g[0] + '</button>').join('') + '</div></div>' +
+    app.innerHTML = form + '<h1>My courses</h1>' +
       '<div class="courses">' + cards + '</div><div class="split"><section class="panel"><div class="row between"><h2>My next lessons</h2><a class="small" style="color:#c33610" href="#/level/' + last + '">View all lessons</a></div><div class="lessons">' + (upcoming.join('') || '<p>You practised every lesson. Amazing!</p>') + '</div></section>' +
       '<aside class="panel dark"><p class="small">A good place to start</p><span class="tag sun">Foundation</span><h2>Parts of Speech</h2><p>Nouns, pronouns, verbs, adjectives and more. Learn what job each word does.</p><a class="btn primary big" href="#/ref/p0">Open the lesson</a></aside></div>';
-    app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { group = +b.dataset.g; home(); app.querySelector('[data-g="' + group + '"]').focus(); });
     const f = document.getElementById('f');
     if (f) f.onsubmit = e => {
       e.preventDefault();
@@ -217,7 +221,7 @@
   let turn = 0;
   async function route() {
     const mine = ++turn, p = location.hash.replace(/^#\/?/, '').split('/');
-    header(p[0]); closeSearch(); window.scrollTo(0, 0);
+    header(p[0], p[1]); closeSearch(); window.scrollTo(0, 0);
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     const l = GF.index.levels[+p[1] - 1], n = +p[2];
     const start_ = '<a href="#/">Home</a> / ';

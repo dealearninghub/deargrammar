@@ -78,12 +78,17 @@
     book: '<path d="M4 5c3-1.5 6-1.2 8 .8 2-2 5-2.3 8-.8v13c-3-1.5-6-1.2-8 .8-2-2-5-2.3-8-.8z"/><path d="M12 6v13"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/>',
     find: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    puzzle: '<path d="M4 8h4.5a2.2 2.2 0 1 1 4.4 0H17v4.1a2.2 2.2 0 1 1 0 4.4V20H4z"/>',
     sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
     mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'
   };
   const icon = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
   const WORLDS = [['Alphabet Orchard', 'apple'], ['Sunny Village', 'house'], ['Story Harbour', 'boat'], ['Kite Hills', 'kite'], ['Butterfly Forest', 'butterfly'], ['Wise Library', 'openbook'], ['Starry Space', 'astronaut']];
   const AVATARS = ['owl', 'cat', 'dog', 'fish', 'butterfly', 'bird'];
+  // Parts of Speech: delapan jenis kata (p1 sampai p8) punya materi panjang dan latihan.
+  const POS_ART = { p0: 'openbook', p1: 'apple', p2: 'child', p3: 'ball', p4: 'flower', p5: 'bird', p6: 'house', p7: 'kite', p8: 'bubble', p9: 'magnifier' };
+  const posRefs = () => GF.index.ref.filter(r => r[0][0] === 'p');
+  const posKey = id => 'P.' + id.slice(1);
   const face = () => { const s = student(); return s && AVATARS.includes(s.pet) ? s.pet : 'owl'; };
 
   const doneIn = (got, l) => l.chapters.filter((t, i) => (l.n + '.' + (i + 1)) in got).length;
@@ -117,8 +122,8 @@
       (s ? '<a class="me" href="#/progress" title="My stars"><span class="avatar">' + art(face()) + '</span><span class="who"><b>' + esc(s.name) + '</b><small>★ ' + totals(progress()).stars + ' · ' + esc(s.cls) + '</small></span></a>' : '');
     who.querySelector('.mute').onclick = e => { store.set('gf-sound', !soundOn()); const b = e.currentTarget; b.setAttribute('aria-pressed', soundOn()); b.innerHTML = icon(soundOn() ? 'sound' : 'mute'); beep([660, 880]); };
     const now = ['level', 'lesson', 'practice', 'review'].includes(page) ? +num : 0;
-    const on = now ? -1 : page === 'progress' ? 1 : page === 'book' || page === 'ref' ? 2 : 0;
-    side.innerHTML = [['#/', 'home', 'Home'], ['#/progress', 'star', 'My stars'], ['#/book', 'book', 'Library']].map((m, i) => '<a href="' + m[0] + '"' + (i === on ? ' class="on" aria-current="page"' : '') + '>' + icon(m[1]) + '<span>' + m[2] + '</span></a>').join('') +
+    const on = now ? -1 : page === 'parts' || page === 'pospractice' ? 1 : page === 'progress' ? 2 : page === 'book' || page === 'ref' ? 3 : 0;
+    side.innerHTML = [['#/', 'home', 'Home'], ['#/parts', 'puzzle', 'Parts of Speech'], ['#/progress', 'star', 'My stars'], ['#/book', 'book', 'Library']].map((m, i) => '<a href="' + m[0] + '"' + (i === on ? ' class="on" aria-current="page"' : '') + '>' + icon(m[1]) + '<span>' + m[2] + '</span></a>').join('') +
       '<p class="heading">Levels</p>' + levelLinks(now) + (s ? '<button type="button" class="end">' + icon('user') + '<span>Change</span></button>' : '');
     strip.innerHTML = levelLinks(now);
     const cur = strip.querySelector('.on'); if (cur) strip.scrollLeft = cur.offsetLeft - strip.offsetLeft - 8;
@@ -157,7 +162,7 @@
     }).join('');
     app.innerHTML = hero + '<div class="row between title"><h2>Choose your adventure</h2><button type="button" id="surprise">' + art('dice', 'mini') + ' Surprise me!</button></div><div class="courses">' + cards + '</div>' +
       '<div class="split"><section class="panel"><div class="row between"><h2>My next lessons</h2><a class="small link" href="#/level/' + last + '">View the map</a></div><div class="lessons">' + (upcoming.join('') || '<p>You practised every lesson. Amazing!</p>') + '</div></section>' +
-      '<aside class="panel dark"><div class="trio">' + art('magnifier') + art('openbook') + art('bulb') + '</div><span class="tag sun">Secret key</span><h2>Parts of Speech</h2><p>Nouns, verbs, adjectives and friends. Learn what job each word does.</p><a class="btn primary big" href="#/ref/p0">Unlock the lesson</a></aside></div>';
+      '<aside class="panel dark"><div class="trio">' + art('magnifier') + art('openbook') + art('bulb') + '</div><span class="tag sun">The most important key</span><h2>Parts of Speech</h2><p>Nouns, verbs, adjectives and friends. Learn what job each word does, then play the practice.</p><a class="btn primary big" href="#/parts">Open the 8 word types</a></aside></div>';
     document.getElementById('surprise').onclick = () => {
       const open = []; all.forEach(l => l.chapters.forEach((c, i) => { if (l.n === last && !((l.n + '.' + (i + 1)) in got)) open.push('#/lesson/' + l.n + '/' + (i + 1)); }));
       beep([523, 659, 784]); location.hash = open.length ? pick(open) : '#/lesson/' + last + '/' + (1 + Math.floor(Math.random() * all[last - 1].chapters.length));
@@ -212,7 +217,8 @@
   function myStars() {
     const got = progress(), t = totals(got), s = student();
     app.innerHTML = '<section class="hero-home blue">' + scenery() + '<div class="hero-art">' + art('trophy', 'mascot') + '</div><div class="hero-text"><h1>' + (s ? esc(s.name) + '’s treasure' : 'My stars') + '</h1><p>' + (s ? 'Finish a practice to colour the stars.' : 'Write your name on the Home page to keep your stars.') + '</p><div class="stats"><span><b>★ ' + t.stars + '</b> stars</span><span><b>' + t.lessons + '</b> lessons</span><span><b>' + t.perfect + '</b> perfect</span></div></div></section>' +
-      '<h2>My badges</h2><div class="badges">' + badges(got).map(badgeCard).join('') + '</div>' + GF.index.levels.map((l, i) =>
+      '<h2>My badges</h2><div class="badges">' + badges(got).map(badgeCard).join('') + '</div><section class="panel"><div class="row between"><h2 class="withpic">' + art('bulb', 'mini') + ' Parts of Speech</h2></div><div class="map">' +
+      posRefs().filter(r => +r[1].slice(1) >= 1 && +r[1].slice(1) <= 8).map((r, i) => '<a class="' + (posKey(r[0]) in got ? COLS[i % 6] : '') + '" href="#/parts/' + r[0] + '" title="' + esc(r[2]) + '">' + esc(r[2]) + stars(got[posKey(r[0])] || 0) + '</a>').join('') + '</div></section>' + GF.index.levels.map((l, i) =>
         '<section class="panel"><div class="row between"><h2 class="withpic">' + art(WORLDS[i][1], 'mini') + ' Level ' + l.n + ': ' + esc(l.name) + '</h2><b>★ ' + starsIn(got, l) + ' / ' + l.chapters.length * 3 + '</b></div><div class="map">' +
         l.chapters.map((c, k) => { const id = l.n + '.' + (k + 1); return '<a class="' + (id in got ? COLS[i % 6] : '') + '" href="#/lesson/' + l.n + '/' + (k + 1) + '" title="' + esc(c) + '">' + id + stars(got[id] || 0) + '</a>'; }).join('') + '</div></section>').join('');
   }
@@ -220,7 +226,7 @@
   // ---------- materi ----------
   const HEADS = [[/objectives/i, 'target'], [/understanding/i, 'bulb'], [/rules|pattern|types|eight parts/i, 'openbook'], [/detail|look closely|spot/i, 'magnifier'], [/example/i, 'star'], [/watch out|mistake/i, 'flag'], [/further/i, 'wand'], [/read:/i, 'book'], [/question/i, 'bubble'], [/where it goes|same word|endings|sentence/i, 'pencil']];
   function decorate(l) {
-    app.querySelectorAll('.lesson table').forEach(t => { const d = document.createElement('div'); d.className = 'scroll'; t.before(d); d.appendChild(t); if (t.rows[0] && t.rows[0].cells.length > 2) t.classList.add('wide'); });
+    app.querySelectorAll('.lesson table').forEach(t => { const d = document.createElement('div'); d.className = 'scroll'; t.before(d); d.appendChild(t); if (t.rows[0] && t.rows[0].cells.length > 3) t.classList.add('wide'); });
     app.querySelectorAll('.lesson h3').forEach(h => { const m = HEADS.find(x => x[0].test(h.textContent)); if (m) h.insertAdjacentHTML('afterbegin', '<span class="hi">' + art(m[1]) + '</span>'); });
     app.querySelectorAll('.lesson .chh h2').forEach(h => h.closest('.chh').insertAdjacentHTML('beforeend', '<span class="chpic">' + art(l ? WORLDS[l.n - 1][1] : 'openbook') + '</span>'));
     app.querySelectorAll('.lesson .def').forEach(p => { p.innerHTML = '<span class="says">' + art('owl') + '</span><span>' + p.innerHTML + '</span>'; });
@@ -236,12 +242,24 @@
     const t = app.querySelector('.toc'), on = t.querySelector('.on'); if (on) t.scrollTop = on.offsetTop - t.offsetTop - t.clientHeight / 2;
   }
   const levelList = (l, n) => { const got = progress(); return l.chapters.map((t, i) => '<a href="#/lesson/' + l.n + '/' + (i + 1) + '"' + (i + 1 === n ? ' class="on" aria-current="page"' : '') + '><b>' + l.n + '.' + (i + 1) + '</b><span>' + esc(t) + ((l.n + '.' + (i + 1)) in got ? ' <em class="tick">✓</em>' : '') + '</span></a>').join('') + '<a href="#/review/' + l.n + '"' + (n === 0 ? ' class="on"' : '') + '><b>★</b><span>Level review</span></a>'; };
-  const refList = id => GF.index.ref.map(r => '<a href="#/ref/' + r[0] + '"' + (r[0] === id ? ' class="on" aria-current="page"' : '') + '><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + '</span></a>').join('');
+  const refList = id => GF.index.ref.filter(r => r[0][0] === 'a').map(r => '<a href="#/ref/' + r[0] + '"' + (r[0] === id ? ' class="on" aria-current="page"' : '') + '><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + '</span></a>').join('');
   function library() {
-    const pics = ['openbook', 'apple', 'child', 'ball', 'flower', 'bird', 'house', 'kite', 'bubble', 'magnifier'];
-    const card = (r, i) => '<a class="shelf ' + COLS[i % 6] + '" style="--i:' + (i % 10) + '" href="#/ref/' + r[0] + '">' + art(r[0][0] === 'p' ? pics[i % pics.length] : 'openbook') + '<span class="tag black">' + esc(r[1]) + '</span><b>' + esc(r[2]) + '</b></a>';
-    app.innerHTML = '<section class="hero-home mint">' + scenery() + '<div class="hero-art">' + art('openbook', 'mascot') + '</div><div class="hero-text"><h1>Library</h1><p>Open a book. Find word families, lists and charts for every level.</p></div></section>' +
-      '<h2>Parts of Speech</h2><div class="shelves">' + GF.index.ref.filter(r => r[0][0] === 'p').map(card).join('') + '</div><h2>Appendices</h2><div class="shelves">' + GF.index.ref.filter(r => r[0][0] === 'a').map(card).join('') + '</div>';
+    const card = (r, i) => '<a class="shelf ' + COLS[i % 6] + '" style="--i:' + (i % 10) + '" href="#/ref/' + r[0] + '">' + art('openbook') + '<span class="tag black">' + esc(r[1]) + '</span><b>' + esc(r[2]) + '</b></a>';
+    app.innerHTML = '<section class="hero-home mint">' + scenery() + '<div class="hero-art">' + art('openbook', 'mascot') + '</div><div class="hero-text"><h1>Library</h1><p>Open a book. Find lists and charts for every level.</p><div class="row"><a class="btn big" href="#/parts">Parts of Speech ➜</a></div></div></section>' +
+      '<h2>Appendices</h2><div class="shelves">' + GF.index.ref.filter(r => r[0][0] === 'a').map(card).join('') + '</div>';
+  }
+
+  // ---------- Parts of Speech ----------
+  function parts() {
+    const got = progress(), refs = posRefs();
+    const done = refs.filter(r => posKey(r[0]) in got).length;
+    const card = (r, i) => {
+      const n = +r[1].slice(1), quiz = n >= 1 && n <= 8, id = r[0];
+      return '<article class="course ' + COLS[i % 6] + '" style="--i:' + i + '"><div class="art-spot">' + art(POS_ART[id]) + '</div><span class="tag black">' + esc(r[1]) + '</span><p class="world">' + (quiz ? '4 pages · 20 questions' : n ? 'Review' : 'Start here') + '</p><h3><a href="#/parts/' + id + '">' + esc(r[2]) + '</a></h3>' +
+        (quiz ? '<p>' + stars(got[posKey(id)] || 0) + '</p><div class="row between"><a class="btn" href="#/parts/' + id + '">Learn</a><a class="btn primary" href="#/pospractice/' + id + '">Practise</a></div>' : '<div class="row"><a class="btn primary" href="#/parts/' + id + '">Read</a></div>') + '</article>';
+    };
+    app.innerHTML = '<section class="hero-home yel">' + scenery() + '<div class="hero-art">' + art('bulb', 'mascot') + '</div><div class="hero-text"><p class="bubble">Every word has a job. Let’s find it!</p><h1>Parts of Speech</h1><p>The key to every sentence. Learn the eight word types, then test yourself.</p><div class="stats"><span><b>' + done + ' / 8</b> practised</span></div></div></section>' +
+      '<div class="courses">' + refs.map(card).join('') + '</div>';
   }
 
   // ---------- latihan ----------
@@ -265,10 +283,22 @@
   let keys = null;
   document.addEventListener('keydown', e => { if (keys) keys(e); });
 
-  function practice(l, n, ch, pics) {
-    const title = l.chapters[n - 1], id = l.n + '.' + n, qs = ch.q, results = [];
+  function chapterJob(l, n, ch) {
+    const id = l.n + '.' + n, title = l.chapters[n - 1];
+    return { key: id, code: id, level: l.n, title, q: ch.q, bonus: ch.bonus, last: l.n, page: ['practice', l.n],
+      crumb: '<a href="#/level/' + l.n + '">Level ' + l.n + '</a> / <a href="#/lesson/' + l.n + '/' + n + '">' + id + ' ' + esc(title) + '</a>',
+      next: n < l.chapters.length ? ['#/lesson/' + l.n + '/' + (n + 1), 'Next lesson ➜'] : ['#/level/' + l.n, 'Back to the map'] };
+  }
+  function posJob(id) {
+    const n = +id.slice(1), r = GF.index.ref.find(x => x[0] === id);
+    return { key: posKey(id), code: 'P' + n, level: 'P', title: 'Parts of Speech: ' + r[2], q: GF.posq[id], bonus: null, last: 0, page: ['pospractice', 0],
+      crumb: '<a href="#/parts">Parts of Speech</a> / <a href="#/parts/' + id + '">' + esc(r[2]) + '</a>',
+      next: n < 8 ? ['#/parts/p' + (n + 1), 'Next word type ➜'] : ['#/parts', 'Back to Parts of Speech'] };
+  }
+  function practice(job, pics) {
+    const title = job.title, qs = job.q, results = [];
     let i = 0, streak = 0;
-    const top = () => '<p class="crumb"><a href="#/level/' + l.n + '">Level ' + l.n + '</a> / <a href="#/lesson/' + l.n + '/' + n + '">' + id + ' ' + esc(title) + '</a></p>';
+    const top = () => '<p class="crumb">' + job.crumb + '</p>';
     const track = () => '<div class="track"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + qs.length + '" aria-valuenow="' + i + '"><i style="width:' + (i / qs.length * 100) + '%"></i></div><span class="runner" style="--at:' + (i / qs.length) + '">' + art(face()) + '</span><span class="goal">' + art('flag') + '</span></div>';
     function show() {
       const q = qs[i];
@@ -323,23 +353,23 @@
       const right = results.filter(r => r.good).length, pct = Math.round(right / qs.length * 100);
       const won = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
       const got = progress(), had = badges(got).map(b => b[3]);
-      got[id] = Math.max(got[id] || 0, won); store.set(starKey(), got); store.set(starKey() + ':last', l.n);
+      got[job.key] = Math.max(got[job.key] || 0, won); store.set(starKey(), got); if (job.last) store.set(starKey() + ':last', job.last);
       const fresh = badges(got).filter((b, k) => b[3] && !had[k]);
       const s = student(), wrong = results.filter(r => !r.good);
-      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 9), name: s.name, cls: s.cls, level: l.n, chapter: id, title, correct: right, total: qs.length, score: pct,
+      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 9), name: s.name, cls: s.cls, level: job.level, chapter: job.code, title, correct: right, total: qs.length, score: pct,
         wrong: wrong.map(r => r.prompt + ' [answered: ' + r.given + ']').join(' | ').slice(0, 1500) };
-      const b = ch.bonus;
+      const b = job.bonus;
       const bonus = b ? '<div class="panel quiz lil"><div class="row">' + art('wand', 'mini') + '<h2>Bonus time</h2></div><p>This part has no score. Read, think, then check.</p><div class="list"><div>' + esc(b.story) + '</div>' +
         b.qa.map(p => '<div><b>' + esc(p[0]) + '</b><details><summary>Show answer</summary>' + esc(p[1]) + '</details></div>').join('') +
         (b.d.length ? '<h3>' + esc(b.di || 'Change the sentence') + '</h3>' + b.d.map(p => '<div>' + esc(p[0]) + '<details><summary>Show answer</summary>' + esc(p[1]) + '</details></div>').join('') : '') +
         '<h3>Talk or write</h3><div>' + esc(b.talk) + '</div></div></div>' : '';
-      const nxt = n < l.chapters.length ? '<a class="btn primary big" href="#/lesson/' + l.n + '/' + (n + 1) + '">Next lesson ➜</a>' : '<a class="btn primary big" href="#/level/' + l.n + '">Back to the map</a>';
+      const nxt = '<a class="btn primary big" href="' + job.next[0] + '">' + job.next[1] + '</a>';
       app.innerHTML = '<div class="narrow">' + top() + '<div class="panel quiz result yel"><div class="winner">' + art(won === 3 ? 'trophy' : won ? face() : 'tired') + '</div><h1>' + (won === 3 ? 'Amazing!' : won === 2 ? 'Well done!' : won ? 'Good work!' : 'Keep going!') + '</h1><div class="bigstars" aria-label="' + won + ' of 3 stars">' + [0, 1, 2].map(k => '<span class="' + (k < won ? 'lit' : '') + '" style="--i:' + k + '">★</span>').join('') + '</div><p class="score">' + right + ' / ' + qs.length + '</p><p id="sent" aria-live="polite">Sending your score ...</p>' +
         (fresh.length ? '<div class="newbadge"><b>New badge!</b><div class="badges">' + fresh.map(badgeCard).join('') + '</div></div>' : '') +
         '<div class="row center"><button type="button" class="big" id="again">↻ Try again</button>' + nxt + '</div>' +
         (wrong.length ? '<div class="list"><h3>Look again</h3>' + wrong.map(r => '<div>' + esc(r.prompt) + '<br><span class="x">✗ ' + esc(r.given) + '</span><br><span class="v">✓ ' + esc(r.answer) + '</span></div>').join('') + '</div>' : '') + '</div>' + bonus + '</div>';
-      window.scrollTo(0, 0); header('practice', l.n);
-      document.getElementById('again').onclick = () => practice(l, n, ch, pics);
+      window.scrollTo(0, 0); header(job.page[0], job.page[1]);
+      document.getElementById('again').onclick = () => practice(job, pics);
       setTimeout(() => beep(won >= 2 ? [523, 659, 784, 1047] : [392, 440, 523]), 250);
       if (won >= 2) confetti(won === 3 ? 70 : 40);
       const label = document.getElementById('sent');
@@ -352,7 +382,7 @@
   let turn = 0;
   async function route() {
     const mine = ++turn, p = location.hash.replace(/^#\/?/, '').split('/');
-    keys = null; readbar.hidden = true; document.body.classList.toggle('playing', p[0] === 'practice' && !!student()); header(p[0], p[1]); closeSearch(); window.scrollTo(0, 0);
+    keys = null; readbar.hidden = true; document.body.classList.toggle('playing', (p[0] === 'practice' || p[0] === 'pospractice') && !!student()); header(p[0], p[1]); closeSearch(); window.scrollTo(0, 0);
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     const l = GF.index.levels[+p[1] - 1], n = +p[2];
     const start_ = '<a href="#/">Home</a> / ';
@@ -360,6 +390,20 @@
       if (p[0] === 'level' && l) return level(l);
       if (p[0] === 'progress') return myStars();
       if (p[0] === 'book') return library();
+      if (p[0] === 'ref' && /^p\d$/.test(p[1] || '')) { location.replace('#/parts/' + p[1]); return; }
+      if (p[0] === 'parts' || p[0] === 'pospractice') {
+        const refs = posRefs(), at = refs.findIndex(r => r[0] === p[1]);
+        if (at < 0) return parts();
+        await load('ref'); if (mine !== turn) return;
+        const id = p[1], quiz = GF.posq[id];
+        if (p[0] === 'pospractice' && quiz) { if (!student()) return home('Write your name first, then open the practice again.'); return practice(posJob(id), {}); }
+        const list = refs.map(r => '<a href="#/parts/' + r[0] + '"' + (r[0] === id ? ' class="on" aria-current="page"' : '') + '><b>' + esc(r[1]) + '</b><span>' + esc(r[2]) + (posKey(r[0]) in progress() ? ' <em class="tick">✓</em>' : '') + '</span></a>').join('');
+        const start = quiz ? '<a class="btn primary big" href="#/pospractice/' + id + '">▶ Start practice (' + quiz.length + ' questions)</a>' : '';
+        const nx = refs[at + 1], pv = refs[at - 1];
+        return reading(start_ + '<a href="#/parts">Parts of Speech</a>', list, GF.ref[id], start ? '<div class="row">' + start + '</div>' : '',
+          (quiz ? '<div class="callout ' + COLS[at % 6] + '">' + art(face()) + '<div><b>Your turn!</b><p>Answer 20 questions and collect up to 3 stars.</p></div>' + start + '</div>' : '') +
+          '<div class="row between">' + (pv ? '<a class="btn" href="#/parts/' + pv[0] + '">⬅ ' + esc(pv[2]) + '</a>' : '<span></span>') + (nx ? '<a class="btn" href="#/parts/' + nx[0] + '">' + esc(nx[2]) + ' ➜</a>' : '<span></span>') + '</div>');
+      }
       if (p[0] === 'ref') {
         await load('ref'); if (mine !== turn) return;
         const at = GF.index.ref.findIndex(r => r[0] === p[1]); if (at < 0) return library();
@@ -371,7 +415,7 @@
         const data = GF.levels[l.n], back = start_ + '<a href="#/level/' + l.n + '">Level ' + l.n + '</a>';
         if (p[0] === 'review') return reading(back, levelList(l, 0), data.review, '', '', l);
         const ch = data.chapters[n]; if (!ch) return level(l);
-        if (p[0] === 'practice') { if (!student()) return home('Write your name first, then open the practice again.'); return practice(l, n, ch, data.art || {}); }
+        if (p[0] === 'practice') { if (!student()) return home('Write your name first, then open the practice again.'); return practice(chapterJob(l, n, ch), data.art || {}); }
         const start = '<a class="btn primary big" href="#/practice/' + l.n + '/' + n + '">▶ Start practice (' + ch.q.length + ' questions)</a>';
         return reading(back, levelList(l, n), ch.html, '<div class="row">' + start + '</div>',
           '<div class="callout ' + COLS[(l.n - 1) % 6] + '">' + art(face()) + '<div><b>Your turn!</b><p>Play the practice and collect up to 3 stars.</p></div>' + start + '</div><div class="row between">' + (n > 1 ? '<a class="btn" href="#/lesson/' + l.n + '/' + (n - 1) + '">⬅ Previous lesson</a>' : '<span></span>') + (n < l.chapters.length ? '<a class="btn" href="#/lesson/' + l.n + '/' + (n + 1) + '">Next lesson ➜</a>' : '<span></span>') + '</div>', l);
@@ -389,7 +433,7 @@
     const t = text.trim().toLowerCase(); if (!t) return [];
     const out = [];
     GF.index.levels.forEach(l => l.chapters.forEach((c, i) => { const label = l.n + '.' + (i + 1) + ' ' + c; if (label.toLowerCase().includes(t)) out.push(['#/lesson/' + l.n + '/' + (i + 1), label]); }));
-    GF.index.ref.forEach(r => { const label = r[1] + ' ' + r[2]; if (label.toLowerCase().includes(t)) out.push(['#/ref/' + r[0], label]); });
+    GF.index.ref.forEach(r => { const label = r[1] + ' ' + r[2]; if (label.toLowerCase().includes(t)) out.push([(r[0][0] === 'p' ? '#/parts/' : '#/ref/') + r[0], label]); });
     return out;
   }
   function closeSearch() { found.hidden = true; box.value = ''; }

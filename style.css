@@ -353,3 +353,8 @@ button.mute{width:40px;height:40px}.me .avatar{width:40px;height:40px}
 .lesson .sec .mk{margin-top:4px}.lesson .mk p{margin:6px 0}.lesson .sec>ul+.scroll,.lesson .sec h3+ul{margin-top:0}
 @media (max-width:760px){.side a,.side button{min-width:0;flex:1}.side a span,.side button span{line-height:1.15}}
 @media (max-width:760px){.lesson .sec{padding:14px 12px}.lesson table{font-size:13px}.lesson th,.lesson td{padding:7px 6px;overflow-wrap:break-word}.lesson table col{width:auto!important}}
+/* Tricky Corner */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.chips a{border:var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;font-size:14px;transition:transform .12s}.chips a:hover{transform:translateY(-3px)}
+.chips a.yel{background:#ffd966}.chips a.lil{background:#d9bdff}.chips a.blue{background:#bee4ff}.chips a.mint{background:#c8efd4}.chips a.pink{background:#ffcdda}.chips a.peach{background:#ffd3b0}
+.callout.peach,.hero-home.peach{background:#ffd3b0}
+.lesson .seetc{background:#ffe9dd;border:2px dashed #161616;border-radius:18px;padding:12px 18px}.lesson .seetc a{font-weight:700}
